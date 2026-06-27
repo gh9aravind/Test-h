@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HACCKRRR — App Universe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #03070d;
+      --card:     rgba(8, 22, 45, 0.75);
+      --cyan:     #00d4ff;
+      --cyan-dim: rgba(0, 212, 255, 0.18);
+      --cyan-glow:rgba(0, 212, 255, 0.35);
+      --white:    #ddeeff;
+      --muted:    #3d6e8a;
+      --border:   rgba(0, 212, 255, 0.15);
+      --border-hi:rgba(0, 212, 255, 0.55);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.04) 1px, transparent 1px);
+      background-size: 55px 55px;
+      animation: gridMove 25s linear infinite;
+    }
+    @keyframes gridMove { to { background-position: 55px 55px; } }
+    .scan-line {
+      position: fixed; left:0; right:0; top:-3px; height:2px; z-index:6;
+      background: linear-gradient(90deg, transparent 0%, var(--cyan) 40%, #fff 50%, var(--cyan) 60%, transparent 100%);
+      animation: scanDown 9s linear infinite;
+    }
+    @keyframes scanDown {
+      0%   { top:-3px; opacity:.9; }
+      90%  { opacity:.4; }
+      100% { top:100vh; opacity:0; }
+    }
+    #particles { position:fixed; inset:0; z-index:1; }
+    .wrapper {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      position: relative; z-index: 10;
+    }
+    header {
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 28px 0;
+    }
+    .logo {
+      font-family:'Orbitron',monospace; font-size:17px; font-weight:700;
+      color: var(--cyan); letter-spacing:3px;
+      text-shadow: 0 0 18px var(--cyan-glow);
+    }
+    .logo em { color: var(--white); opacity:.4; font-style:normal; }
+    .status-pill {
+      display:flex; align-items:center; gap:8px;
+      font-family:'JetBrains Mono',monospace; font-size:10px;
+      color: var(--muted); letter-spacing:2px;
+      border:1px solid var(--border); padding:6px 14px; border-radius:2px;
+      background: rgba(0,212,255,.04);
+    }
+    .pulse-dot {
+      width:6px; height:6px; border-radius:50%; background:#00ff88;
+      animation: dotPulse 2s ease infinite;
+    }
+    @keyframes dotPulse {
+      0%,100% { box-shadow:0 0 6px #00ff88; opacity:1; }
+      50%      { box-shadow:none; opacity:.3; }
+    }
+    .hero { text-align:center; padding: 70px 0 50px; position:relative; }
+    .ring-emitter {
+      position:absolute; top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      width:1px; height:1px; pointer-events:none;
+    }
+    .ring {
+      position:absolute; border-radius:50%;
+      border:1px solid var(--cyan);
+      top:50%; left:50%;
+      transform:translate(-50%,-50%) scale(0);
+      animation: ringOut 5s ease-out infinite;
+    }
+    .ring:nth-child(1){width:160px;height:160px;animation-delay:0s;}
+    .ring:nth-child(2){width:300px;height:300px;animation-delay:1.2s;}
+    .ring:nth-child(3){width:450px;height:450px;animation-delay:2.4s;}
+    .ring:nth-child(4){width:600px;height:600px;animation-delay:3.6s;}
+    @keyframes ringOut {
+      0%  { transform:translate(-50%,-50%) scale(0); opacity:.7; }
+      100%{ transform:translate(-50%,-50%) scale(1);  opacity:0; }
+    }
+    .hero-eyebrow {
+      font-family:'JetBrains Mono',monospace;
+      font-size:10px; letter-spacing:4px; color:var(--cyan);
+      margin-bottom:18px;
+      opacity:0; animation: fadeUp .8s ease forwards .3s;
+    }
+    .hero-title {
+      font-family:'Orbitron',monospace;
+      font-size: clamp(40px,9vw,96px);
+      font-weight:900; line-height:1; letter-spacing:-2px;
+      margin-bottom:14px;
+      opacity:0; animation: fadeUp .8s ease forwards .6s;
+    }
+    .hero-title .grd {
+      background: linear-gradient(120deg, #fff 0%, var(--cyan) 55%, #006699 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .hero-sub {
+      font-size:17px; color:var(--muted); max-width:480px;
+      margin:0 auto; line-height:1.6; font-weight:400;
+      opacity:0; animation: fadeUp .8s ease forwards .9s;
+    }
+    #typed-text { color:var(--cyan); }
+    .cursor {
+      display:inline-block; width:2px; height:1em;
+      background:var(--cyan); margin-left:2px;
+      vertical-align:text-bottom;
+      animation: cursorBlink 1s step-end infinite;
+    }
+    @keyframes cursorBlink { 50%{ opacity:0; } }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(22px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .stats {
+      display:flex; justify-content:center; gap:52px;
+      padding:36px 0 52px;
+      opacity:0; animation: fadeUp .8s ease forwards 1.2s;
+    }
+    .stat { text-align:center; }
+    .stat-n {
+      font-family:'Orbitron',monospace; font-size:30px; font-weight:700;
+      color:var(--cyan); display:block;
+      text-shadow:0 0 22px var(--cyan-glow);
+    }
+    .stat-l {
+      font-family:'JetBrains Mono',monospace; font-size:9px;
+      letter-spacing:2px; color:var(--muted); text-transform:uppercase;
+    }
+    .sec-head {
+      display:flex; align-items:center; gap:16px; margin-bottom:36px;
+    }
+    .sec-tag {
+      font-family:'JetBrains Mono',monospace; font-size:9px;
+      letter-spacing:3px; color:var(--cyan);
+      background:rgba(0,212,255,.07); border:1px solid var(--border);
+      padding:4px 14px; border-radius:2px; white-space:nowrap;
+    }
+    .sec-line { flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px,1fr));
+      gap:18px; margin-bottom:80px;
+    }
+    .card {
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius:6px; padding:26px 24px;
+      position:relative; overflow:hidden;
+      backdrop-filter:blur(12px);
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+      opacity:0; transform:translateY(24px);
+      animation: cardIn .55s ease forwards;
+      cursor:default;
+    }
+    @keyframes cardIn { to { opacity:1; transform:translateY(0); } }
+    .card::before, .card::after {
+      content:''; position:absolute;
+      width:14px; height:14px;
+      border-color:var(--cyan); border-style:solid;
+      opacity:0; transition:opacity .3s;
+    }
+    .card::before { top:8px; left:8px; border-width:1px 0 0 1px; }
+    .card::after  { bottom:8px; right:8px; border-width:0 1px 1px 0; }
+    .card .shimmer {
+      position:absolute; top:0; left:-120%;
+      width:60%; height:100%;
+      background:linear-gradient(90deg,transparent,rgba(0,212,255,.06),transparent);
+      transform:skewX(-18deg); pointer-events:none;
+      transition:left .7s ease;
+    }
+    .card:hover { border-color:var(--border-hi); transform:translateY(-5px); box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 50px rgba(0,212,255,.07); }
+    .card:hover::before, .card:hover::after { opacity:1; }
+    .card:hover .shimmer { left:160%; }
+    .card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:16px; }
+    .app-icon {
+      width:50px; height:50px; border-radius:10px; font-size:24px;
+      background:rgba(0,212,255,.06); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .card:hover .app-icon { border-color:var(--cyan); box-shadow:0 0 18px rgba(0,212,255,.28); }
+    .tags { display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; }
+    .tag {
+      font-family:'JetBrains Mono',monospace; font-size:8px;
+      letter-spacing:1px; padding:3px 8px; border-radius:2px; text-transform:uppercase;
+    }
+    .t-web     { background:rgba(0,212,255,.09); color:var(--cyan);  border:1px solid rgba(0,212,255,.22); }
+    .t-android { background:rgba(0,255,120,.07); color:#00e87a;      border:1px solid rgba(0,255,120,.2);  }
+    .t-ai      { background:rgba(180,80,255,.1); color:#c480ff;      border:1px solid rgba(180,80,255,.25);}
+    .t-beta    { background:rgba(255,110,0,.09); color:#ff9d55;      border:1px solid rgba(255,110,0,.22); }
+    .app-name {
+      font-family:'Orbitron',monospace; font-size:15px; font-weight:700;
+      letter-spacing:1px; margin-bottom:8px;
+    }
+    .app-desc { font-size:14px; color:var(--muted); line-height:1.55; margin-bottom:18px; }
+    .card-foot { display:flex; align-items:center; justify-content:space-between; }
+    .app-meta  { font-family:'JetBrains Mono',monospace; font-size:9px; color:rgba(61,110,138,.6); }
+    .launch {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Orbitron',monospace; font-size:10px; font-weight:600;
+      letter-spacing:2px; color:var(--cyan);
+      border:1px solid var(--border-hi); background:transparent;
+      padding:8px 14px; border-radius:3px;
+      text-decoration:none; cursor:pointer;
+      position:relative; overflow:hidden;
+      transition: color .3s, box-shadow .3s, border-color .3s;
+    }
+    .launch .fill {
+      position:absolute; inset:0; background:var(--cyan);
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .3s ease; z-index:0;
+    }
+    .launch span { position:relative; z-index:1; }
+    .arrow { transition:transform .3s; }
+    .launch:hover { color:var(--bg); border-color:var(--cyan); box-shadow:0 0 22px var(--cyan-glow); }
+    .launch:hover .fill  { transform:scaleX(1); }
+    .launch:hover .arrow { transform:translateX(4px); }
+    footer {
+      border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:28px 0; margin-top:10px;
+      flex-wrap:wrap; gap:14px;
+    }
+    .foot-txt { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); }
+    .foot-links { display:flex; gap:18px; }
+    .foot-link {
+      font-family:'JetBrains Mono',monospace; font-size:10px;
+      color:var(--muted); text-decoration:none; letter-spacing:1px;
+      transition:color .2s;
+    }
+    .foot-link:hover { color:var(--cyan); }
+    @media(max-width:620px){
+      .stats { gap:20px; }
+      .stat-n { font-size:22px; }
+      .grid { grid-template-columns:1fr; }
+      footer { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="scan-line"></div>
+<canvas id="particles"></canvas>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo">HACCKRRR<em>.DEV</em></div>
+    <div class="status-pill"><div class="pulse-dot"></div>SYSTEMS ONLINE</div>
+  </header>
+
+  <section class="hero">
+    <div class="ring-emitter">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+    </div>
+    <p class="hero-eyebrow">// APP UNIVERSE INITIALIZED</p>
+    <h1 class="hero-title"><span class="grd">MY APPS</span></h1>
+    <p class="hero-sub">A collection of <span id="typed-text"></span><span class="cursor"></span></p>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-n" data-to="6">0</span><span class="stat-l">Projects</span></div>
+    <div class="stat"><span class="stat-n" data-to="3">0</span><span class="stat-l">Android</span></div>
+    <div class="stat"><span class="stat-n" data-to="4">0</span><span class="stat-l">Web Apps</span></div>
+    <div class="stat"><span class="stat-n" data-to="2">0</span><span class="stat-l">AI Tools</span></div>
+  </div>
+
+  <div class="sec-head">
+    <div class="sec-tag">▸ DEPLOYMENTS</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="grid" id="app-grid"></div>
+
+  <footer>
+    <div class="foot-txt">© 2025 HACCKRRR — All systems nominal</div>
+    <div class="foot-links">
+      <a href="#" class="foot-link">GITHUB</a>
+      <a href="#" class="foot-link">YOUTUBE</a>
+      <a href="#" class="foot-link">CONTACT</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   നിങ്ങളുടെ Apps ഇവിടെ Edit ചെയ്യൂ ↓
+   ══════════════════════════════════════ */
+const APPS = [
+  {
+    icon: '🎵',
+    name: 'MELODIFY',
+    desc: 'YouTube-powered music player with real-time search, ad detection & keyboard shortcuts.',
+    tags: [{ text:'WEB', cls:'t-web' }],
+    link: '#',
+    meta: 'v1.0'
+  },
+  {
+    icon: '🤖',
+    name: 'J.A.R.V.I.S AI',
+    desc: 'HUD-style AI assistant with voice I/O, arc-reactor UI, and Claude + Gemini backend.',
+    tags: [{ text:'WEB', cls:'t-web' }, { text:'AI', cls:'t-ai' }],
+    link: '#',
+    meta: 'v2.3'
+  },
+  {
+    icon: '🌌',
+    name: 'NOVA AI',
+    desc: 'Conversational AI chatbot with personality engine, voice synthesis, and multi-API support.',
+    tags: [{ text:'WEB', cls:'t-web' }, { text:'AI', cls:'t-ai' }],
+    link: '#',
+    meta: 'v1.5'
+  },
+  {
+    icon: '📱',
+    name: 'AI JARVIS ANDROID',
+    desc: 'Native Android voice assistant powered by Claude API with Kotlin and real-time streaming.',
+    tags: [{ text:'ANDROID', cls:'t-android' }, { text:'AI', cls:'t-ai' }],
+    link: '#',
+    meta: 'v1.0'
+  },
+  {
+    icon: '🎙️',
+    name: 'ECHO CAST',
+    desc: 'Echo music player mod with Google Cast, Leanback TV UI, and the native extension API.',
+    tags: [{ text:'ANDROID', cls:'t-android' }, { text:'BETA', cls:'t-beta' }],
+    link: '#',
+    meta: 'BETA'
+  },
+  {
+    icon: '⚡',
+    name: 'NEXT PROJECT',
+    desc: 'Something new is being built. Stay tuned for the next deployment from HACCKRRR.',
+    tags: [{ text:'COMING SOON', cls:'t-beta' }],
+    link: '#',
+    meta: 'WIP'
+  }
+];
+
+// Render cards
+const grid = document.getElementById('app-grid');
+APPS.forEach((a, i) => {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.style.animationDelay = (0.15 + i * 0.1) + 's';
+  c.innerHTML = `
+    <div class="shimmer"></div>
+    <div class="card-top">
+      <div class="app-icon">${a.icon}</div>
+      <div class="tags">${a.tags.map(t=>`<span class="tag ${t.cls}">${t.text}</span>`).join('')}</div>
+    </div>
+    <div class="app-name">${a.name}</div>
+    <div class="app-desc">${a.desc}</div>
+    <div class="card-foot">
+      <div class="app-meta">${a.meta}</div>
+      <a href="${a.link}" class="launch" target="_blank" rel="noopener">
+        <div class="fill"></div>
+        <span>LAUNCH</span><span class="arrow">→</span>
+      </a>
+    </div>`;
+  grid.appendChild(c);
+});
+
+// Typing effect
+const words = ['web apps','Android tools','AI assistants','music players','voice interfaces'];
+let wi=0, ci=0, del=false;
+const typed = document.getElementById('typed-text');
+(function tick(){
+  const w = words[wi];
+  if(!del){ typed.textContent = w.slice(0,++ci); if(ci===w.length){del=true;setTimeout(tick,1800);return;} }
+  else     { typed.textContent = w.slice(0,--ci); if(ci===0){del=false;wi=(wi+1)%words.length;} }
+  setTimeout(tick, del?55:110);
+})();
+
+// Count-up
+const io = new IntersectionObserver(entries => {
+  entries.forEach(el => {
+    if(!el.isIntersecting) return;
+    const n = el.target, end = +n.dataset.to;
+    let v=0; const t = setInterval(()=>{ n.textContent=Math.min(v+=1,end); if(v>=end)clearInterval(t); },60);
+    io.unobserve(n);
+  });
+});
+document.querySelectorAll('[data-to]').forEach(n=>io.observe(n));
+
+// Particles
+const cv = document.getElementById('particles');
+const cx = cv.getContext('2d');
+let pts = [];
+function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+resize(); window.addEventListener('resize',resize);
+for(let i=0;i<90;i++){
+  pts.push({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28,
+    r:Math.random()*1.4+.5, a:Math.random()*.4+.08
+  });
+}
+(function drawLoop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=cv.width; if(p.x>cv.width)p.x=0;
+    if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+    cx.beginPath();
+    cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    cx.fillStyle=`rgba(0,212,255,${p.a})`;
+    cx.fill();
+    for(let j=i+1;j<pts.length;j++){
+      const q=pts[j], dx=p.x-q.x, dy=p.y-q.y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130){
+        cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y);
+        cx.strokeStyle=`rgba(0,212,255,${(1-d/130)*.09})`;
+        cx.lineWidth=.5; cx.stroke();
+      }
+    }
+  });
+  requestAnimationFrame(drawLoop);
+})();
+</script>
+</body>
+  </html>
