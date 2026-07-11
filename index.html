@@ -2345,7 +2345,7 @@ document.querySelectorAll('input[name="guestCount"]').forEach(function(radio) {
 (function() {
   const ambient = document.getElementById('ambient-audio');
   const toggleBtn = document.getElementById('music-toggle');
-  ambient.volume = 0.35; // EDIT: adjust ambience volume (0 to 1)
+  ambient.volume = 0.3; // 30% volume
 
   let musicOn = true;   // desired state (user intent)
   let started = false;  // whether playback has actually begun (needs a user gesture)
@@ -2361,8 +2361,6 @@ document.querySelectorAll('input[name="guestCount"]').forEach(function(radio) {
     if (started || !musicOn) return;
     playAmbient();
   }
-  // The intro is controlled by scroll/touch/wheel — these already require a user gesture,
-  // so we hook into the same first interaction to start the music.
   ['wheel', 'touchstart', 'click', 'keydown'].forEach(evt => {
     window.addEventListener(evt, startOnFirstGesture, { passive: true, once: false });
   });
@@ -2377,6 +2375,15 @@ document.querySelectorAll('input[name="guestCount"]').forEach(function(radio) {
       toggleBtn.classList.add('paused');
     }
   });
+
+  // Pause when the tab/browser goes into the background, resume when it's visible again
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      ambient.pause();
+    } else if (musicOn && started) {
+      playAmbient();
+    }
+  });
 })();
 
 // ── CLOCK SFX (plays only while the Countdown section is on screen) ──
@@ -2384,13 +2391,22 @@ document.querySelectorAll('input[name="guestCount"]').forEach(function(radio) {
   const clockAudio = document.getElementById('clock-audio');
   const countdownSection = document.querySelector('.countdown-section');
   if (!clockAudio || !countdownSection) return;
-  clockAudio.volume = 0.5; // EDIT: adjust clock SFX volume (0 to 1)
+  clockAudio.volume = 0.5; // adjust clock SFX volume (0 to 1)
+
+  let inView = false;
+
+  function tryPlayClock() {
+    if (inView && !document.hidden) {
+      clockAudio.play().catch(() => {});
+    }
+  }
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
+      inView = entry.isIntersecting;
+      if (inView) {
         clockAudio.currentTime = 0;
-        clockAudio.play().catch(() => { /* will start once ambient audio unlocks playback */ });
+        tryPlayClock();
       } else {
         clockAudio.pause();
       }
@@ -2398,6 +2414,15 @@ document.querySelectorAll('input[name="guestCount"]').forEach(function(radio) {
   }, { threshold: 0.25 });
 
   io.observe(countdownSection);
+
+  // Pause when the tab/browser goes into the background, resume when it's visible again
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      clockAudio.pause();
+    } else {
+      tryPlayClock();
+    }
+  });
 })();
 
 </script>
